@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Enciclopédia Livre</title>
+
+  <style>
+    :root {
+      --background: #ffffff;
+      --surface: #f8f9fa;
+      --surface-hover: #eaecf0;
+      --border: #a2a9b1;
+      --text: #202122;
+      --muted: #54595d;
+      --link: #3366cc;
+      --link-hover: #3056a9;
+      --header-height: 64px;
+      --sidebar-width: 250px;
+      --toc-width: 220px;
+    }
+
+    body.dark {
+      --background: #101418;
+      --surface: #20252b;
+      --surface-hover: #2b323a;
+      --border: #54595d;
+      --text: #eaecf0;
+      --muted: #b4bac2;
+      --link: #6ea8fe;
+      --link-hover: #9bc1ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--background);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    a {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--link-hover);
+      text-decoration: underline;
+    }
+
+    .topbar {
+      position: sticky;
+      z-index: 100;
+      top: 0;
+      height: var(--header-height);
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      padding: 8px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--background);
+    }
+
+    .logo {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      min-width: 226px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .logo:hover {
+      text-decoration: none;
+    }
+
+    .logo-mark {
+      font-family: Georgia, serif;
+      font-size: 34px;
+      font-weight: 700;
+    }
+
+    .logo-text strong,
+    .logo-text small {
+      display: block;
+      line-height: 1.1;
+    }
+
+    .logo-text strong {
+      font-family: Georgia, serif;
+      font-size: 20px;
+      letter-spacing: 1px;
+    }
+
+    .logo-text small {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .search {
+      position: relative;
+      display: flex;
+      flex: 1;
+      max-width: 680px;
+    }
+
+    .search input {
+      width: 100%;
+      height: 42px;
+      padding: 8px 110px 8px 42px;
+      color: var(--text);
+      border: 1px solid var(--border);
+      background: var(--background);
+      outline: none;
+    }
+
+    .search input:focus {
+      border: 2px solid var(--link);
+      padding-left: 41px;
+    }
+
+    .search-icon {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      color: var(--muted);
+    }
+
+    .search button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 42px;
+      padding: 0 18px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .search-results {
+      position: absolute;
+      top: 44px;
+      right: 0;
+      left: 0;
+      overflow: hidden;
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--background);
+      box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
+    }
+
+    .search-result {
+      display: block;
+      padding: 10px 14px;
+      color: var(--text);
+      border-bottom: 1px solid var(--surface-hover);
+      cursor: pointer;
+    }
+
+    .search-result:hover,
+    .search-result.selected {
+      background: var(--surface);
+      text-decoration: none;
+    }
+
+    .search-result strong {
+      display: block;
+    }
+
+    .search-result small {
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-left: auto;
+    }
+
+    .icon-button {
+      min-width: 40px;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .icon-button:hover {
+      border-color: var(--border);
+      background: var(--surface);
+    }
+
+    .mobile-menu {
+      display: none;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--toc-width);
+      gap: 42px;
+      width: min(1500px, 100%);
+      margin: 0 auto;
+      padding: 30px 28px 80px;
+    }
+
+    .sidebar,
+    .toc {
+      position: sticky;
+      top: calc(var(--header-height) + 24px);
+      align-self: start;
+      max-height: calc(100vh - var(--header-height) - 48px);
+      overflow: auto;
+    }
+
+    .nav-title {
+      margin: 0 0 8px;
+      padding-bottom: 6px;
+      font-size: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-list {
+      margin: 0 0 24px;
+      padding: 0;
+      list-style: none;
+      font-size: 14px;
+    }
+
+    .nav-list a {
+      display: block;
+      padding: 5px 8px;
+      border-radius: 3px;
+    }
+
+    .nav-list a:hover,
+    .nav-list a.active {
+      background: var(--surface);
+      text-decoration: none;
+    }
+
+    main {
+      min-width: 0;
+    }
+
+    .article-header {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .article-header h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(32px, 4vw, 44px);
+      font-weight: 400;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 4px 0 12px;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 20px;
+      align-items: flex-end;
+      margin-top: 12px;
+    }
+
+    .tab {
+      padding: 10px 0 7px;
+      color: var(--text);
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      border-color: var(--text);
+      font-weight: 600;
+    }
+
+    .article-tools {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tool-button,
+    .primary-button {
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .tool-button:hover {
+      background: var(--surface-hover);
+    }
+
+    .primary-button {
+      color: #fff;
+      border-color: var(--link);
+      background: var(--link);
+      font-weight: 600;
+    }
+
+    .notice {
+      margin: 20px 0;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--link);
+      background: var(--surface);
+    }
+
+    .article-content {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 17px;
+    }
+
+    .article-content h2 {
+      margin: 34px 0 10px;
+      padding-bottom: 5px;
+      font-size: 26px;
+      font-weight: 400;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .article-content h3 {
+      margin-top: 26px;
+      font-size: 21px;
+    }
+
+    .article-content p {
+      margin: 12px 0;
+    }
+
+    .infobox {
+      float: right;
+      width: min(320px, 44%);
+      margin: 0 0 20px 24px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+    }
+
+    .infobox-title {
+      margin: 0 0 8px;
+      padding: 8px;
+      text-align: center;
+      font-size: 18px;
+      background: var(--surface-hover);
+    }
+
+    .infobox-image {
+      display: grid;
+      place-items: center;
+      height: 170px;
+      color: var(--muted);
+      background:
+        linear-gradient(135deg, transparent 49%, var(--border) 50%, transparent 51%),
+        linear-gradient(45deg, transparent 49%, var(--border) 50%, transparent 51%),
+        var(--background);
+      background-size: 24px 24px;
+    }
+
+    .infobox table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .infobox th,
+    .infobox td {
+      padding: 6px 4px;
+      text-align: left;
+      vertical-align: top;
+      border-top: 1px solid var(--border);
+    }
+
+    .infobox th {
+      width: 42%;
+    }
+
+    .references {
+      padding-left: 24px;
+      font-size: 14px;
+    }
+
+    .category-box {
+      margin-top: 32px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+    }
+
+    .toc h2 {
+      margin: 0;
+      padding-bottom: 8px;
+      font-size: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toc ol {
+      padding-left: 22px;
+      font-size: 14px;
+    }
+
+    .toc a {
+      display: block;
+      padding: 4px 0;
+      color: var(--text);
+    }
+
+    .toc a:hover,
+    .toc a.active {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    .empty-view {
+      padding: 60px 20px;
+      text-align: center;
+    }
+
+    .empty-view h2 {
+      font-family: Georgia, serif;
+      font-size: 30px;
+      font-weight: 400;
+    }
+
+    .editor {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .editor textarea {
+      width: 100%;
+      min-height: 470px;
+      padding: 16px;
+      color: var(--text);
+      border: 1px solid var(--border);
+      background: var(--background);
+      font-family: monospace;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .editor-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .history-panel {
+      display: none;
+      margin-top: 24px;
+    }
+
+    .history-item {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .history-item time {
+      color: var(--link);
+      font-weight: 600;
+    }
+
+    .history-item p {
+      margin: 3px 0;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 200;
+      visibility: hidden;
+      padding: 12px 18px;
+      color: #fff;
+      border-radius: 4px;
+      background: #202122;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: 0.2s;
+    }
+
+    .toast.visible {
+      visibility: visible;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      margin-top: 50px;
+      padding-top: 20px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    @media (max-width: 1100px) {
+      .layout {
+        grid-template-columns: 210px minmax(0, 1fr);
+      }
+
+      .toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 800px) {
+      .topbar {
+        gap: 10px;
+        padding: 8px 12px;
+      }
+
+      .mobile-menu {
+        display: block;
+      }
+
+      .logo {
+        min-width: auto;
+      }
+
+      .logo-text,
+      .header-label {
+        display: none;
+      }
+
+      .layout {
+        display: block;
+        padding: 22px 16px 60px;
+      }
+
+      .sidebar {
+        position: fixed;
+        z-index: 150;
+        top: var(--header-height);
+        bottom: 0;
+        left: 0;
+        width: 270px;
+        max-height: none;
+        padding: 20px;
+        border-right: 1px solid var(--border);
+        background: var(--background);
+        transform: translateX(-100%);
+        transition: transform 0.2s;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .infobox {
+        float: none;
+        width: 100%;
+        margin: 18px 0;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .search button {
+        width: 45px;
+        overflow: hidden;
+        padding: 0;
+        font-size: 0;
+      }
+
+      .search button::after {
+        content: "→";
+        font-size: 20px;
+      }
+
+      .search input {
+        padding-right: 55px;
+      }
+
+      .article-tools {
+        justify-content: flex-start;
+        overflow-x: auto;
+      }
+
+      .tabs {
+        gap: 14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <button
+      class="icon-button mobile-menu"
+      id="menuButton"
+      aria-label="Abrir menu"
+    >
+      ☰
+    </button>
+
+    <a class="logo" href="#" data-article="enciclopedia">
+      <span class="logo-mark">W</span>
+
+      <span class="logo-text">
+        <strong>ENCICLOPÉDIA</strong>
+        <small>Conhecimento livre para todos</small>
+      </span>
+    </a>
+
+    <form class="search" id="searchForm" autocomplete="off">
+      <span class="search-icon">⌕</span>
+
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="Pesquisar na enciclopédia"
+        aria-label="Pesquisar"
+      >
+
+      <button type="submit">Pesquisar</button>
+
+      <div
+        class="search-results"
+        id="searchResults"
+        role="listbox"
+      ></div>
+    </form>
+
+    <div class="header-actions">
+      <button
+        class="icon-button"
+        id="themeButton"
+        aria-label="Alternar tema"
+        title="Alternar tema"
+      >
+        ◐
+      </button>
+
+      <button
+        class="icon-button"
+        id="randomButton"
+        title="Artigo aleatório"
+      >
+        <span class="header-label">Aleatório</span>
+        ↻
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <h2 class="nav-title">Navegação</h2>
+
+      <ul class="nav-list">
+        <li><a href="#" data-article="enciclopedia">Página principal</a></li>
+        <li><a href="#" id="randomLink">Artigo aleatório</a></li>
+        <li><a href="#" data-view="favorites">Favoritos</a></li>
+        <li><a href="#" data-view="changes">Mudanças recentes</a></li>
+      </ul>
+
+      <h2 class="nav-title">Tópicos</h2>
+
+      <ul class="nav-list" id="topicLinks"></ul>
+
+      <h2 class="nav-title">Ferramentas</h2>
+
+      <ul class="nav-list">
+        <li><a href="#" id="printLink">Versão para impressão</a></li>
+        <li><a href="#" id="copyLink">Copiar link</a></li>
+        <li><a href="#" data-view="about">Sobre o projeto</a></li>
+      </ul>
+    </aside>
+
+    <main id="mainContent">
+      <article id="articleView">
+        <header class="article-header">
+          <h1 id="articleTitle"></h1>
+          <p class="subtitle" id="articleSubtitle"></p>
+
+          <nav class="tabs" aria-label="Visualizações">
+            <button class="tab active" data-tab="article">Artigo</button>
+            <button class="tab" data-tab="discussion">Discussão</button>
+            <button class="tab" data-tab="history">Histórico</button>
+          </nav>
+        </header>
+
+        <div class="article-tools">
+          <button class="tool-button" id="favoriteButton">☆ Favoritar</button>
+          <button class="tool-button" id="editButton">Editar</button>
+          <button class="tool-button" id="shareButton">Compartilhar</button>
+        </div>
+
+        <div id="readingView">
+          <div class="notice">
+            Este artigo faz parte de uma enciclopédia demonstrativa.
+            O conteúdo pode ser editado e salvo localmente no navegador.
+          </div>
+
+          <div class="article-content" id="articleContent"></div>
+        </div>
+
+        <section class="editor" id="editorView">
+          <p>
+            Edite o conteúdo abaixo. Você pode usar títulos no formato
+            <code>## Título</code>.
+          </p>
+
+          <textarea id="editorTextarea"></textarea>
+
+          <div class="editor-actions">
+            <button class="primary-button" id="saveButton">Publicar alterações</button>
+            <button class="tool-button" id="cancelButton">Cancelar</button>
+          </div>
+        </section>
+
+        <section class="history-panel" id="historyView">
+          <h2>Histórico de edições</h2>
+          <div id="historyList"></div>
+        </section>
+      </article>
+
+      <section class="empty-view" id="customView" hidden></section>
+
+      <footer>
+        Conteúdo disponibilizado para fins demonstrativos. Esta interface não
+        possui vínculo com a Wikimedia Foundation ou com a Wikipédia.
+      </footer>
+    </main>
+
+    <aside class="toc" id="toc">
+      <h2>Conteúdo</h2>
+      <ol id="tocList"></ol>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const articles = {
+      enciclopedia: {
+        title: "Enciclopédia",
+        subtitle: "Uma coleção organizada de conhecimentos",
+        category: "Conhecimento",
+        summary: "Obra que reúne informações sobre diversas áreas do conhecimento.",
+        infobox: {
+          tipo: "Obra de referência",
+          origem: "Antiguidade",
+          finalidade: "Organização do conhecimento",
+          formatos: "Impresso e digital"
+        },
+        content: `
+          <p>
+            Uma <strong>enciclopédia</strong> é uma obra de referência que busca
+            reunir e organizar conhecimentos sobre diferentes assuntos. Seus
+            artigos normalmente apresentam definições, contexto histórico,
+            conceitos relacionados e referências para aprofundamento.
+          </p>
+
+          <h2>Etimologia</h2>
+
+          <p>
+            O termo tem origem em expressões gregas associadas a uma formação
+            ampla e completa. Ao longo do tempo, passou a designar obras que
+            sistematizam informações de maneira acessível.
+          </p>
+
+          <h2>História</h2>
+
+          <p>
+            Tentativas de compilar o conhecimento humano existem desde a
+            Antiguidade. Durante os séculos seguintes, estudiosos produziram
+            coleções temáticas e grandes compêndios manuscritos.
+          </p>
+
+          <h3>Enciclopédias modernas</h3>
+
+          <p>
+            Com a imprensa, essas obras ganharam maior circulação. No período
+            moderno, tornaram-se projetos editoriais estruturados em verbetes,
+            índices e referências cruzadas.
+          </p>
+
+          <h2>Enciclopédias digitais</h2>
+
+          <p>
+            A internet permitiu atualização rápida, pesquisa instantânea e
+            colaboração entre leitores e editores. Links internos também
+            facilitaram a navegação entre assuntos relacionados.
+          </p>
+
+          <h2>Organização do conteúdo</h2>
+
+          <p>
+            Os artigos podem ser organizados alfabeticamente, por tema ou por
+            meio de mecanismos de busca. Categorias, sumários e hiperligações
+            ajudam o leitor a explorar a informação.
+          </p>
+
+          <h2>Referências</h2>
+
+          <ol class="references">
+            <li>Manual de organização de obras de referência.</li>
+            <li>Estudos sobre história da informação e do conhecimento.</li>
+            <li>Princípios editoriais para enciclopédias digitais.</li>
+          </ol>
+        `
+      },
+
+      internet: {
+        title: "Internet",
+        subtitle: "Rede mundial de computadores",
+        category: "Tecnologia",
+        summary: "Sistema global de redes de computadores interligadas.",
+        infobox: {
+          tipo: "Rede de computadores",
+          alcance: "Global",
+          base: "Protocolos TCP/IP",
+          uso: "Comunicação e informação"
+        },
+        content: `
+          <p>
+            A <strong>internet</strong> é uma infraestrutura mundial formada por
+            redes de computadores interconectadas. Ela permite a troca de dados
+            entre dispositivos por meio de protocolos padronizados.
+          </p>
+
+          <h2>História</h2>
+
+          <p>
+            Seu desenvolvimento resultou de projetos acadêmicos, governamentais
+            e privados. A adoção de padrões comuns tornou possível conectar
+            redes distintas.
+          </p>
+
+          <h2>Funcionamento</h2>
+
+          <p>
+            As informações são divididas em pacotes e transportadas por
+            diferentes caminhos. Roteadores, servidores e provedores participam
+            desse processo.
+          </p>
+
+          <h2>Serviços</h2>
+
+          <p>
+            Entre os serviços mais conhecidos estão a Web, o correio eletrônico,
+            a comunicação instantânea, o compartilhamento de arquivos e a
+            transmissão de mídia.
+          </p>
+
+          <h2>Impacto social</h2>
+
+          <p>
+            A internet transformou atividades como educação, comércio, ciência,
+            entretenimento e participação pública.
+          </p>
+
+          <h2>Referências</h2>
+
+          <ol class="references">
+            <li>Introdução às redes de computadores.</li>
+            <li>História dos protocolos de comunicação.</li>
+          </ol>
+        `
+      },
+
+      ciencia: {
+        title: "Ciência",
+        subtitle: "Produção sistemática de conhecimento",
+        category: "Ciência",
+        summary: "Atividade dedicada ao estudo sistemático da realidade.",
+        infobox: {
+          área: "Conhecimento",
+          método: "Observação e investigação",
+          produção: "Teorias e evidências",
+          comunidades: "Instituições e pesquisadores"
+        },
+        content: `
+          <p>
+            A <strong>ciência</strong> é uma forma sistemática de investigar
+            fenômenos, elaborar explicações e testar ideias com base em
+            observações e evidências.
+          </p>
+
+          <h2>Método científico</h2>
+
+          <p>
+            Não existe um único procedimento aplicado a todas as áreas. Em geral,
+            a pesquisa envolve perguntas, hipóteses, coleta de dados, análise e
+            comunicação dos resultados.
+          </p>
+
+          <h2>Áreas do conhecimento</h2>
+
+          <p>
+            As ciências incluem campos naturais, sociais, formais e aplicados,
+            cada um com objetos de estudo e métodos próprios.
+          </p>
+
+          <h2>Comunicação científica</h2>
+
+          <p>
+            Resultados são compartilhados em artigos, conferências, livros e
+            repositórios. A avaliação crítica permite corrigir erros e aperfeiçoar
+            explicações.
+          </p>
+
+          <h2>Ciência e sociedade</h2>
+
+          <p>
+            A produção científica influencia tecnologias, políticas públicas,
+            educação e decisões cotidianas.
+          </p>
+
+          <h2>Referências</h2>
+
+          <ol class="references">
+            <li>Fundamentos da investigação científica.</li>
+            <li>História e filosofia da ciência.</li>
+          </ol>
+        `
+      },
+
+      brasil: {
+        title: "Brasil",
+        subtitle: "País da América do Sul",
+        category: "Geografia",
+        summary: "Maior país da América do Sul em extensão territorial.",
+        infobox: {
+          capital: "Brasília",
+          idioma: "Português",
+          continente: "América do Sul",
+          forma: "República federativa"
+        },
+        content: `
+          <p>
+            O <strong>Brasil</strong> é um país situado na América do Sul. Seu
+            território reúne ampla diversidade geográfica, cultural e ambiental.
+          </p>
+
+          <h2>Geografia</h2>
+
+          <p>
+            O território brasileiro inclui planaltos, planícies, extensas redes
+            hidrográficas e diferentes biomas.
+          </p>
+
+          <h2>História</h2>
+
+          <p>
+            A história do país envolve povos originários, colonização,
+            independência, formação do Estado e transformações políticas e
+            sociais.
+          </p>
+
+          <h2>Cultura</h2>
+
+          <p>
+            A cultura brasileira resulta do encontro de muitas tradições e se
+            expressa na música, culinária, literatura, festas e artes.
+          </p>
+
+          <h2>Economia</h2>
+
+          <p>
+            A economia compreende agricultura, indústria, serviços, comércio e
+            atividades ligadas à tecnologia e aos recursos naturais.
+          </p>
+
+          <h2>Referências</h2>
+
+          <ol class="references">
+            <li>Estudos gerais de geografia brasileira.</li>
+            <li>Introdução à história do Brasil.</li>
+          </ol>
+        `
+      },
+
+      astronomia: {
+        title: "Astronomia",
+        subtitle: "Estudo dos corpos e fenômenos celestes",
+        category: "Ciência",
+        summary: "Ciência que investiga objetos e fenômenos além da atmosfera.",
+        infobox: {
+          campo: "Ciência natural",
+          objeto: "Universo",
+          instrumentos: "Telescópios e sondas",
+          áreas: "Observacional e teórica"
+        },
+        content: `
+          <p>
+            A <strong>astronomia</strong> estuda corpos celestes, o espaço e os
+            fenômenos físicos que ocorrem no Universo.
+          </p>
+
+          <h2>História</h2>
+
+          <p>
+            A observação do céu acompanha as sociedades humanas há milhares de
+            anos e foi utilizada para calendários, navegação e interpretação dos
+            ciclos naturais.
+          </p>
+
+          <h2>Observação</h2>
+
+          <p>
+            Astrônomos analisam diferentes formas de radiação e utilizam
+            telescópios instalados no solo ou no espaço.
+          </p>
+
+          <h2>Objetos celestes</h2>
+
+          <p>
+            Entre os objetos estudados estão planetas, estrelas, nebulosas,
+            galáxias, cometas e buracos negros.
+          </p>
+
+          <h2>Cosmologia</h2>
+
+          <p>
+            A cosmologia investiga a origem, a estrutura e a evolução do Universo
+            em grande escala.
+          </p>
+
+          <h2>Referências</h2>
+
+          <ol class="references">
+            <li>Introdução à astronomia observacional.</li>
+            <li>Fundamentos de astrofísica e cosmologia.</li>
+          </ol>
+        `
+      }
+    };
+
+    const state = {
+      currentArticle: "enciclopedia",
+      selectedResult: -1,
+      favorites: JSON.parse(localStorage.getItem("favorites") || "[]"),
+      edits: JSON.parse(localStorage.getItem("articleEdits") || "{}"),
+      history: JSON.parse(localStorage.getItem("articleHistory") || "{}")
+    };
+
+    const articleView = document.getElementById("articleView");
+    const customView = document.getElementById("customView");
+    const articleTitle = document.getElementById("articleTitle");
+    const articleSubtitle = document.getElementById("articleSubtitle");
+    const articleContent = document.getElementById("articleContent");
+    const tocList = document.getElementById("tocList");
+    const searchInput = document.getElementById("searchInput");
+    const searchResults = document.getElementById("searchResults");
+    const readingView = document.getElementById("readingView");
+    const editorView = document.getElementById("editorView");
+    const historyView = document.getElementById("historyView");
+    const editorTextarea = document.getElementById("editorTextarea");
+    const favoriteButton = document.getElementById("favoriteButton");
+    const sidebar = document.getElementById("sidebar");
+
+    function slugify(text) {
+      return text
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "");
+    }
+
+    function textToHtml(text) {
+      const escaped = text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+      return escaped
+        .split(/\n{2,}/)
+        .map(block => {
+          const value = block.trim();
+
+          if (value.startsWith("### ")) {
+            return `<h3>${value.slice(4)}</h3>`;
+          }
+
+          if (value.startsWith("## ")) {
+            return `<h2>${value.slice(3)}</h2>`;
+          }
+
+          return `<p>${value.replace(/\n/g, "<br>")}</p>`;
+        })
+        .join("");
+    }
+
+    function htmlToText(html) {
+      const wrapper = document.createElement("div");
+      wrapper.innerHTML = html;
+
+      return [...wrapper.children]
+        .map(element => {
+          if (element.tagName === "H2") {
+            return `## ${element.textContent}`;
+          }
+
+          if (element.tagName === "H3") {
+            return `### ${element.textContent}`;
+          }
+
+          return element.textContent;
+        })
+        .join("\n\n");
+    }
+
+    function createInfobox(article) {
+      const rows = Object.entries(article.infobox)
+        .map(([key, value]) => `
+          <tr>
+            <th>${key.charAt(0).toUpperCase() + key.slice(1)}</th>
+            <td>${value}</td>
+          </tr>
+        `)
+        .join("");
+
+      return `
+        <aside class="infobox">
+          <h2 class="infobox-title">${article.title}</h2>
+          <div class="infobox-image">Imagem ilustrativa</div>
+          <table>${rows}</table>
+        </aside>
+      `;
+    }
+
+    function getArticleHtml(id) {
+      const article = articles[id];
+      const edited = state.edits[id];
+
+      if (edited) {
+        return createInfobox(article) + textToHtml(edited);
+      }
+
+      return createInfobox(article) + article.content;
+    }
+
+    function renderArticle(id, updateHash = true) {
+      const article = articles[id];
+
+      if (!article) {
+        showCustomView(
+          "Artigo não encontrado",
+          "Não existe um artigo com esse título nesta demonstração."
+        );
+        return;
+      }
+
+      state.currentArticle = id;
+      articleView.style.display = "block";
+      customView.hidden = true;
+      readingView.style.display = "block";
+      editorView.style.display = "none";
+      historyView.style.display = "none";
+
+      articleTitle.textContent = article.title;
+      articleSubtitle.textContent = article.subtitle;
+      articleContent.innerHTML = getArticleHtml(id);
+
+      setActiveTab("article");
+      updateFavoriteButton();
+      buildTableOfContents();
+      highlightNavigation(id);
+
+      document.title = `${article.title} - Enciclopédia Livre`;
+
+      if (updateHash) {
+        history.replaceState(null, "", `#${id}`);
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      sidebar.classList.remove("open");
+    }
+
+    function buildTableOfContents() {
+      const headings = articleContent.querySelectorAll("h2, h3");
+      tocList.innerHTML = "";
+
+      headings.forEach((heading, index) => {
+        const id = slugify(heading.textContent) || `secao-${index}`;
+        heading.id = id;
+
+        const item = document.createElement("li");
+        item.style.marginLeft = heading.tagName === "H3" ? "14px" : "0";
+        item.innerHTML = `<a href="#${id}">${heading.textContent}</a>`;
+        tocList.appendChild(item);
+      });
+    }
+
+    function highlightNavigation(id) {
+      document.querySelectorAll("[data-article]").forEach(link => {
+        link.classList.toggle("active", link.dataset.article === id);
+      });
+    }
+
+    function setActiveTab(tabName) {
+      document.querySelectorAll(".tab").forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.tab === tabName);
+      });
+    }
+
+    function updateFavoriteButton() {
+      const isFavorite = state.favorites.includes(state.currentArticle);
+
+      favoriteButton.textContent = isFavorite
+        ? "★ Nos favoritos"
+        : "☆ Favoritar";
+    }
+
+    function toggleFavorite() {
+      const id = state.currentArticle;
+      const index = state.favorites.indexOf(id);
+
+      if (index >= 0) {
+        state.favorites.splice(index, 1);
+        showToast("Artigo removido dos favoritos");
+      } else {
+        state.favorites.push(id);
+        showToast("Artigo adicionado aos favoritos");
+      }
+
+      localStorage.setItem("favorites", JSON.stringify(state.favorites));
+      updateFavoriteButton();
+    }
+
+    function showCustomView(title, content) {
+      articleView.style.display = "none";
+      customView.hidden = false;
+      customView.innerHTML = `<h2>${title}</h2><div>${content}</div>`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showFavorites() {
+      if (!state.favorites.length) {
+        showCustomView(
+          "Favoritos",
+          "<p>Você ainda não adicionou artigos aos favoritos.</p>"
+        );
+        return;
+      }
+
+      const links = state.favorites
+        .filter(id => articles[id])
+        .map(id => `
+          <p>
+            <a href="#${id}" data-article="${id}">
+              <strong>${articles[id].title}</strong>
+            </a><br>
+            ${articles[id].summary}
+          </p>
+        `)
+        .join("");
+
+      showCustomView("Favoritos", links);
+    }
+
+    function showRecentChanges() {
+      const allHistory = Object.entries(state.history)
+        .flatMap(([id, entries]) =>
+          entries.map(entry => ({ ...entry, id }))
+        )
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      if (!allHistory.length) {
+        showCustomView(
+          "Mudanças recentes",
+          "<p>Nenhuma alteração foi publicada neste navegador.</p>"
+        );
+        return;
+      }
+
+      const content = allHistory
+        .map(entry => `
+          <div class="history-item">
+            <a href="#${entry.id}" data-article="${entry.id}">
+              <strong>${articles[entry.id]?.title || entry.id}</strong>
+            </a>
+            <p>${new Date(entry.date).toLocaleString("pt-BR")}</p>
+            <small>Edição local publicada pelo usuário.</small>
+          </div>
+        `)
+        .join("");
+
+      showCustomView("Mudanças recentes", content);
+    }
+
+    function showAbout() {
+      showCustomView(
+        "Sobre o projeto",
+        `
+          <p>
+            Esta é uma enciclopédia demonstrativa criada com HTML, CSS e
+            JavaScript puro. A aplicação funciona sem servidor e armazena
+            favoritos e edições no navegador.
+          </p>
+          <p>
+            O projeto é apenas inspirado em enciclopédias colaborativas e não
+            possui vínculo com a Wikipédia ou a Wikimedia Foundation.
+          </p>
+        `
+      );
+    }
+
+    function showDiscussion() {
+      readingView.style.display = "none";
+      editorView.style.display = "none";
+      historyView.style.display = "block";
+
+      historyView.innerHTML = `
+        <h2>Discussão</h2>
+        <p>
+          Esta página pode ser usada para debater melhorias no artigo
+          <strong>${articles[state.currentArticle].title}</strong>.
+        </p>
+        <div class="notice">
+          O sistema de comentários não está conectado a um servidor nesta
+          demonstração.
+        </div>
+      `;
+    }
+
+    function renderHistory() {
+      const entries = state.history[state.currentArticle] || [];
+
+      readingView.style.display = "none";
+      editorView.style.display = "none";
+      historyView.style.display = "block";
+
+      historyView.innerHTML = `
+        <h2>Histórico de edições</h2>
+        ${
+          entries.length
+            ? entries
+                .map((entry, index) => `
+                  <div class="history-item">
+                    <time>${new Date(entry.date).toLocaleString("pt-BR")}</time>
+                    <p>Revisão local ${entries.length - index}</p>
+                    <button
+                      class="tool-button restore-button"
+                      data-history-index="${index}"
+                    >
+                      Restaurar esta versão
+                    </button>
+                  </div>
+                `)
+                .join("")
+            : "<p>Este artigo ainda não possui edições locais.</p>"
+        }
+      `;
+    }
+
+    function openEditor() {
+      const article = articles[state.currentArticle];
+      const source = state.edits[state.currentArticle] ||
+        htmlToText(article.content);
+
+      editorTextarea.value = source;
+      readingView.style.display = "none";
+      historyView.style.display = "none";
+      editorView.style.display = "block";
+      setActiveTab("article");
+      editorTextarea.focus();
+    }
+
+    function saveEdit() {
+      const id = state.currentArticle;
+      const content = editorTextarea.value.trim();
+
+      if (!content) {
+        showToast("O artigo não pode ficar vazio");
+        return;
+      }
+
+      state.edits[id] = content;
+      state.history[id] = state.history[id] || [];
+      state.history[id].unshift({
+        date: new Date().toISOString(),
+        content
+      });
+
+      localStorage.setItem("articleEdits", JSON.stringify(state.edits));
+      localStorage.setItem("articleHistory", JSON.stringify(state.history));
+
+      renderArticle(id, false);
+      showToast("Alterações publicadas localmente");
+    }
+
+    function restoreRevision(index) {
+      const entries = state.history[state.currentArticle] || [];
+      const revision = entries[index];
+
+      if (!revision) {
+        return;
+      }
+
+      state.edits[state.currentArticle] = revision.content;
+
+      localStorage.setItem("articleEdits", JSON.stringify(state.edits));
+
+      renderArticle(state.currentArticle, false);
+      showToast("Versão restaurada");
+    }
+
+    function runSearch(query) {
+      const normalized = query
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+
+      return Object.entries(articles)
+        .filter(([id, article]) => {
+          const text = [
+            id,
+            article.title,
+            article.subtitle,
+            article.summary,
+            article.category
+          ]
+            .join(" ")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase();
+
+          return text.includes(normalized);
+        })
+        .slice(0, 6);
+    }
+
+    function displaySearchResults() {
+      const query = searchInput.value.trim();
+
+      if (!query) {
+        searchResults.style.display = "none";
+        return;
+      }
+
+      const results = runSearch(query);
+      state.selectedResult = -1;
+
+      searchResults.innerHTML = results.length
+        ? results
+            .map(([id, article]) => `
+              <a
+                class="search-result"
+                href="#${id}"
+                data-article="${id}"
+                role="option"
+              >
+                <strong>${article.title}</strong>
+                <small>${article.summary}</small>
+              </a>
+            `)
+            .join("")
+        : `
+          <div class="search-result">
+            <strong>Nenhum artigo encontrado</strong>
+            <small>Tente pesquisar outro termo.</small>
+          </div>
+        `;
+
+      searchResults.style.display = "block";
+    }
+
+    function submitSearch() {
+      const query = searchInput.value.trim();
+
+      if (!query) {
+        return;
+      }
+
+      const results = runSearch(query);
+
+      if (results.length) {
+        renderArticle(results[0][0]);
+        searchInput.value = "";
+        searchResults.style.display = "none";
+      } else {
+        showCustomView(
+          `Resultados para "${query}"`,
+          "<p>Nenhum artigo foi encontrado nesta demonstração.</p>"
+        );
+        searchResults.style.display = "none";
+      }
+    }
+
+    function randomArticle() {
+      const ids = Object.keys(articles);
+      const available = ids.filter(id => id !== state.currentArticle);
+      const id = available[Math.floor(Math.random() * available.length)];
+
+      renderArticle(id);
+    }
+
+    function shareArticle() {
+      const url = window.location.href;
+
+      if (navigator.share) {
+        navigator.share({
+          title: articles[state.currentArticle].title,
+          url
+        }).catch(() => {});
+        return;
+      }
+
+      navigator.clipboard
+        .writeText(url)
+        .then(() => showToast("Link copiado"))
+        .catch(() => showToast("Não foi possível copiar o link"));
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+
+      toast.textContent = message;
+      toast.classList.add("visible");
+
+      clearTimeout(showToast.timeout);
+
+      showToast.timeout = setTimeout(() => {
+        toast.classList.remove("visible");
+      }, 2400);
+    }
+
+    function applySavedTheme() {
+      const theme = localStorage.getItem("theme");
+
+      if (
+        theme === "dark" ||
+        (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches)
+      ) {
+        document.body.classList.add("dark");
+      }
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+
+      localStorage.setItem(
+        "theme",
+        document.body.classList.contains("dark") ? "dark" : "light"
+      );
+    }
+
+    function populateTopics() {
+      const categories = [...new Set(
+        Object.values(articles).map(article => article.category)
+      )];
+
+      document.getElementById("topicLinks").innerHTML = categories
+        .map(category => {
+          const first = Object.entries(articles)
+            .find(([, article]) => article.category === category);
+
+          return `
+            <li>
+              <a href="#${first[0]}" data-article="${first[0]}">
+                ${category}
+              </a>
+            </li>
+          `;
+        })
+        .join("");
+    }
+
+    document.addEventListener("click", event => {
+      const articleLink = event.target.closest("[data-article]");
+
+      if (articleLink) {
+        event.preventDefault();
+        renderArticle(articleLink.dataset.article);
+        searchResults.style.display = "none";
+        return;
+      }
+
+      const viewLink = event.target.closest("[data-view]");
+
+      if (viewLink) {
+        event.preventDefault();
+
+        const view = viewLink.dataset.view;
+
+        if (view === "favorites") showFavorites();
+        if (view === "changes") showRecentChanges();
+        if (view === "about") showAbout();
+
+        sidebar.classList.remove("open");
+      }
+
+      const restoreButton = event.target.closest(".restore-button");
+
+      if (restoreButton) {
+        restoreRevision(Number(restoreButton.dataset.historyIndex));
+      }
+
+      if (!event.target.closest(".search")) {
+        searchResults.style.display = "none";
+      }
+    });
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        const name = tab.dataset.tab;
+        setActiveTab(name);
+
+        if (name === "article") {
+          readingView.style.display = "block";
+          editorView.style.display = "none";
+          historyView.style.display = "none";
+        }
+
+        if (name === "discussion") {
+          showDiscussion();
+        }
+
+        if (name === "history") {
+          renderHistory();
+        }
+      });
+    });
+
+    document.getElementById("searchForm").addEventListener("submit", event => {
+      event.preventDefault();
+      submitSearch();
+    });
+
+    searchInput.addEventListener("input", displaySearchResults);
+
+    searchInput.addEventListener("keydown", event => {
+      const results = [...searchResults.querySelectorAll("[data-article]")];
+
+      if (event.key === "ArrowDown" && results.length) {
+        event.preventDefault();
+
+        state.selectedResult =
+          (state.selectedResult + 1) % results.length;
+      } else if (event.key === "ArrowUp" && results.length) {
+        event.preventDefault();
+
+        state.selectedResult =
+          (state.selectedResult - 1 + results.length) % results.length;
+      } else if (event.key === "Enter" && state.selectedResult >= 0) {
+        event.preventDefault();
+        renderArticle(results[state.selectedResult].dataset.article);
+        searchInput.value = "";
+        searchResults.style.display = "none";
+      } else {
+        return;
+      }
+
+      results.forEach((result, index) => {
+        result.classList.toggle(
+          "selected",
+          index === state.selectedResult
+        );
+      });
+    });
+
+    favoriteButton.addEventListener("click", toggleFavorite);
+    document.getElementById("editButton").addEventListener("click", openEditor);
+    document.getElementById("saveButton").addEventListener("click", saveEdit);
+
+    document.getElementById("cancelButton").addEventListener("click", () => {
+      renderArticle(state.currentArticle, false);
+    });
+
+    document.getElementById("shareButton").addEventListener("click", shareArticle);
+    document.getElementById("copyLink").addEventListener("click", event => {
+      event.preventDefault();
+      shareArticle();
+    });
+
+    document.getElementById("themeButton").addEventListener("click", toggleTheme);
+    document.getElementById("randomButton").addEventListener("click", randomArticle);
+
+    document.getElementById("randomLink").addEventListener("click", event => {
+      event.preventDefault();
+      randomArticle();
+    });
+
+    document.getElementById("printLink").addEventListener("click", event => {
+      event.preventDefault();
+      window.print();
+    });
+
+    document.getElementById("menuButton").addEventListener("click", () => {
+      sidebar.classList.toggle("open");
+    });
+
+    window.addEventListener("hashchange", () => {
+      const id = location.hash.slice(1);
+
+      if (articles[id]) {
+        renderArticle(id, false);
+      }
+    });
+
+    applySavedTheme();
+    populateTopics();
+
+    const initialArticle = location.hash.slice(1);
+
+    renderArticle(
+      articles[initialArticle] ? initialArticle : "enciclopedia",
+      false
+    );
+  </script>
+</body>
+</html>
